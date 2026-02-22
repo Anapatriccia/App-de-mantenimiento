@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora Fiat Siena KBN73A</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .ai-gradient { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        @keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .animate-pulse-soft { animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        input:focus { outline: none; border-color: #3b82f6; ring: 2px #3b82f6; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-20">
+
+    <div id="app" class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Encabezado -->
+        <header class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="car" class="text-blue-600"></i> Mi Fiat Siena ELX
+                </h1>
+                <p class="text-slate-500 font-medium italic">Placa: KBN73A | Gestión Inteligente</p>
+            </div>
+            <div id="auth-status" class="text-xs font-medium px-4 py-2 rounded-full bg-yellow-100 text-yellow-700 shadow-sm transition-all">
+                Conectando a la nube...
+            </div>
+        </header>
+
+        <!-- Centro de IA ✨ -->
+        <section class="mb-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="ai-gradient p-1 rounded-2xl shadow-lg">
+                <div class="bg-white rounded-xl p-5 h-full flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 mb-2 text-lg">
+                            <i data-lucide="sparkles" class="text-indigo-500 w-5 h-5"></i> Asistente Mecánico IA
+                        </h3>
+                        <p class="text-sm text-slate-500 mb-4 text-balance">Pregúntale a Gemini sobre ruidos, fallas o cuándo toca el próximo mantenimiento de tu motor 1.3 16V.</p>
+                    </div>
+                    <button id="btn-ai-assist" class="w-full py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-all flex items-center justify-center gap-2">
+                        Abrir Asistente de IA ✨
+                    </button>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-center">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-slate-800">Exportar Datos</h3>
+                    <i data-lucide="download" class="text-slate-400"></i>
+                </div>
+                <button id="export-csv" class="w-full py-3 border-2 border-slate-900 text-slate-900 rounded-xl font-bold text-sm hover:bg-slate-900 hover:text-white transition-all">
+                    Descargar Respaldo (Excel/CSV)
+                </button>
+            </div>
+        </section>
+
+        <!-- Ficha Técnica -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-semibold mb-4 flex items-center gap-2 border-b pb-2">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i> Información Técnica
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Motor</label>
+                        <input type="text" id="v-motor" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm font-semibold" value="1.3 16V Fire">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">VIN</label>
+                        <input type="text" id="v-vin" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs font-mono" value="9BD17218263219159">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Fluido Frenos</label>
+                        <input type="text" id="v-frenos" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm" placeholder="DOT 4">
+                    </div>
+                    <div class="col-span-full mt-2">
+                        <button id="save-vehicle" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+                            <i data-lucide="save" class="w-3 h-3"></i> Guardar Ficha
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen Financiero -->
+            <div class="bg-slate-900 rounded-3xl shadow-xl p-8 text-white flex flex-col justify-between">
+                <div>
+                    <h3 class="text-slate-400 text-xs font-bold uppercase tracking-widest mb-2 text-balance">Inversión Acumulada</h3>
+                    <div class="text-5xl font-extrabold tracking-tighter" id="total-global">$ 0.00</div>
+                </div>
+                <div class="mt-8 space-y-3">
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">Servicios:</span>
+                        <span id="service-count" class="font-bold bg-slate-800 px-2 py-1 rounded">0</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-400">Último KM:</span>
+                        <span id="last-km" class="font-bold text-blue-400">---</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Historial -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h2 class="text-lg font-semibold flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5 text-blue-600"></i> Historial de Mantenimiento
+                </h2>
+                <button id="add-service" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl flex items-center gap-2 font-bold text-sm shadow-lg shadow-blue-200 transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Registro
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-[10px] uppercase tracking-widest font-bold">
+                            <th class="px-6 py-4">Fecha</th>
+                            <th class="px-6 py-4">Km</th>
+                            <th class="px-6 py-4">Detalle</th>
+                            <th class="px-6 py-4">Taller</th>
+                            <th class="px-6 py-4 text-right">Total</th>
+                            <th class="px-6 py-4 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="services-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <tr id="empty-state">
+                            <td colspan="6" class="px-6 py-20 text-center text-slate-300 italic">
+                                Sincronizando datos...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modales -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-slate-800">Registrar Servicio</h3>
+                <button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="service-form" class="p-6 space-y-4">
+                <input type="hidden" id="service-id">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="date" id="s-fecha" required class="border rounded-xl p-3 text-sm">
+                    <input type="number" id="s-km" required class="border rounded-xl p-3 text-sm" placeholder="Km actual">
+                </div>
+                <input type="text" id="s-detalle" required class="w-full border rounded-xl p-3 text-sm" placeholder="¿Qué reparación se hizo?">
+                <input type="text" id="s-taller" class="w-full border rounded-xl p-3 text-sm" placeholder="Taller o mecánico">
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" step="0.01" id="s-repuestos" class="border rounded-xl p-3 text-sm" placeholder="Repuestos $">
+                    <input type="number" step="0.01" id="s-mano-obra" class="border rounded-xl p-3 text-sm" placeholder="Mano Obra $">
+                </div>
+                <button type="submit" class="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-slate-800 transition-all">Guardar Datos</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Chat Modal -->
+    <div id="ai-modal" class="fixed inset-0 bg-indigo-950/40 backdrop-blur-md hidden items-center justify-center p-4 z-[60]">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col h-[80vh]">
+            <div class="ai-gradient p-6 text-white flex justify-between items-center">
+                <h3 class="text-xl font-bold flex items-center gap-2"><i data-lucide="sparkles"></i> Asistente Gemini para Fiat</h3>
+                <button onclick="closeAIModal()" class="hover:bg-white/20 p-2 rounded-full"><i data-lucide="x"></i></button>
+            </div>
+            <div id="ai-chat" class="flex-1 overflow-y-auto p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+                <p class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 italic">Hola. Analizaré tu historial o responderé tus dudas mecánicas específicas del motor Fire 1.3 16V. ¿En qué puedo ayudarte?</p>
+            </div>
+            <div class="p-4 bg-slate-50 border-t flex gap-2">
+                <input type="text" id="ai-input" class="flex-1 border-0 bg-white rounded-2xl px-5 py-3 text-sm shadow-inner focus:ring-2 focus:ring-indigo-500" placeholder="Escribe tu consulta...">
+                <button id="ai-send" class="bg-indigo-600 text-white px-6 py-3 rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-md">Consultar ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, onSnapshot, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // APP CONFIG
+        const apiKey = ""; // Provisioned at runtime
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fiat-siena-final-log';
+
+        let user = null;
+        let globalData = [];
+
+        // STARTUP
+        const start = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+            else await signInAnonymously(auth);
+        };
+        start();
+
+        onAuthStateChanged(auth, u => {
+            user = u;
+            if (u) {
+                document.getElementById('auth-status').innerText = "✓ Sincronizado en la nube";
+                document.getElementById('auth-status').className = "text-xs font-medium px-4 py-2 rounded-full bg-green-50 text-green-700 shadow-sm";
+                loadVehicle();
+                subscribe();
+            }
+        });
+
+        // FIRESTORE
+        const vRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'vehicle_config', 'details');
+        const sRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'services');
+
+        async function loadVehicle() {
+            const snap = await getDoc(vRef());
+            if (snap.exists()) {
+                const d = snap.data();
+                document.getElementById('v-motor').value = d.motor || '1.3 16V Fire';
+                document.getElementById('v-vin').value = d.vin || '9BD17218263219159';
+                document.getElementById('v-frenos').value = d.frenos || '';
+            }
+        }
+
+        document.getElementById('save-vehicle').onclick = async () => {
+            await setDoc(vRef(), {
+                motor: document.getElementById('v-motor').value,
+                vin: document.getElementById('v-vin').value,
+                frenos: document.getElementById('v-frenos').value,
+                updated: new Date()
+            });
+            toast("Ficha técnica guardada");
+        };
+
+        function subscribe() {
+            onSnapshot(query(sRef()), snap => {
+                const data = [];
+                snap.forEach(d => data.push({ id: d.id, ...d.data() }));
+                data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+                globalData = data;
+                render(data);
+                stats(data);
+            });
+        }
+
+        function render(items) {
+            const b = document.getElementById('services-body');
+            if (items.length === 0) {
+                b.innerHTML = '<tr><td colspan="6" class="px-6 py-20 text-center text-slate-300">No hay registros.</td></tr>';
+                return;
+            }
+            b.innerHTML = items.map(i => `
+                <tr class="hover:bg-slate-50 transition-colors group">
+                    <td class="px-6 py-4 font-medium text-slate-400 text-xs">${i.fecha}</td>
+                    <td class="px-6 py-4 font-mono text-xs">${parseInt(i.km || 0).toLocaleString()} km</td>
+                    <td class="px-6 py-4 font-bold text-slate-800">${i.detalle}</td>
+                    <td class="px-6 py-4 text-slate-400 text-xs italic">${i.taller || '---'}</td>
+                    <td class="px-6 py-4 text-right font-black text-slate-900">$ ${((i.repuestos||0) + (i.manoObra||0)).toFixed(2)}</td>
+                    <td class="px-6 py-4 text-center">
+                        <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="editItem('${i.id}')" class="p-1 text-blue-600 hover:bg-blue-100 rounded-lg"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="deleteItem('${i.id}')" class="p-1 text-red-600 hover:bg-red-100 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function stats(items) {
+            const total = items.reduce((a, b) => a + (parseFloat(b.repuestos) || 0) + (parseFloat(b.manoObra) || 0), 0);
+            const km = items.length > 0 ? Math.max(...items.map(i => parseInt(i.km) || 0)) : 0;
+            document.getElementById('total-global').innerText = `$ ${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            document.getElementById('service-count').innerText = items.length;
+            document.getElementById('last-km').innerText = km ? `${km.toLocaleString()} km` : '---';
+        }
+
+        // CSV
+        document.getElementById('export-csv').onclick = () => {
+            if (globalData.length === 0) return toast("No hay datos");
+            const headers = "Fecha,Km,Detalle,Taller,Repuestos,ManoObra,Total\n";
+            const csv = globalData.map(i => `${i.fecha},${i.km},"${i.detalle}","${i.taller}",${i.repuestos},${i.manoObra},${(i.repuestos+i.manoObra)}`).join('\n');
+            const blob = new Blob([headers + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "bitacora_fiat_siena.csv";
+            link.click();
+        };
+
+        // AI ASSIST
+        const aiModal = document.getElementById('ai-modal');
+        document.getElementById('btn-ai-assist').onclick = () => aiModal.classList.replace('hidden', 'flex');
+        window.closeAIModal = () => aiModal.classList.replace('flex', 'hidden');
+
+        async function callGemini(p) {
+            const system = "Experto en Fiat Siena 2006 1.3 16V Fire. Breve, técnico y profesional. Recomienda seguridad.";
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{parts: [{text: p}]}],
+                        systemInstruction: {parts: [{text: system}]}
+                    })
+                });
+                const d = await r.json();
+                return d.candidates[0].content.parts[0].text;
+            } catch(e) { return "Error al consultar a Gemini."; }
+        }
+
+        document.getElementById('ai-send').onclick = async () => {
+            const input = document.getElementById('ai-input');
+            const val = input.value; if(!val) return;
+            const chat = document.getElementById('ai-chat');
+            chat.innerHTML += `<div class="bg-indigo-600 text-white p-4 rounded-2xl ml-8 self-end">${val}</div>`;
+            input.value = "";
+            const loading = document.createElement('div'); loading.className = "text-indigo-400 italic text-xs animate-pulse"; loading.innerText = "Gemini está analizando..."; chat.appendChild(loading);
+            const history = globalData.slice(0,5).map(i => `${i.fecha}: ${i.detalle}`).join(', ');
+            const res = await callGemini(`Vehículo: Fiat Siena 1.3 16V. Historial: ${history}. Consulta: ${val}`);
+            loading.remove();
+            chat.innerHTML += `<div class="bg-slate-100 p-4 rounded-2xl mr-8 shadow-sm border border-slate-200">${res}</div>`;
+            chat.scrollTop = chat.scrollHeight;
+        };
+
+        // UI HELPERS
+        const modal = document.getElementById('modal');
+        document.getElementById('add-service').onclick = () => {
+            document.getElementById('modal-title').innerText = "Nuevo Registro";
+            document.getElementById('service-form').reset();
+            document.getElementById('service-id').value = "";
+            modal.classList.replace('hidden', 'flex');
+        };
+        window.closeModal = () => modal.classList.replace('flex', 'hidden');
+
+        document.getElementById('service-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('service-id').value;
+            const data = {
+                fecha: document.getElementById('s-fecha').value,
+                km: parseInt(document.getElementById('s-km').value),
+                detalle: document.getElementById('s-detalle').value,
+                taller: document.getElementById('s-taller').value,
+                repuestos: parseFloat(document.getElementById('s-repuestos').value) || 0,
+                manoObra: parseFloat(document.getElementById('s-mano-obra').value) || 0,
+                updated: new Date()
+            };
+            if(id) await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', id), data);
+            else await addDoc(sRef(), data);
+            closeModal();
+            toast("Datos sincronizados");
+        };
+
+        window.deleteItem = async id => {
+            if(confirm("¿Eliminar registro?")) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'services', id));
+        };
+
+        window.editItem = id => {
+            const item = globalData.find(i => i.id === id);
+            document.getElementById('modal-title').innerText = "Editar Registro";
+            document.getElementById('service-id').value = id;
+            document.getElementById('s-fecha').value = item.fecha;
+            document.getElementById('s-km').value = item.km;
+            document.getElementById('s-detalle').value = item.detalle;
+            document.getElementById('s-taller').value = item.taller || "";
+            document.getElementById('s-repuestos').value = item.repuestos;
+            document.getElementById('s-mano-obra').value = item.manoObra;
+            modal.classList.replace('hidden', 'flex');
+        };
+
+        function toast(m) {
+            const t = document.createElement('div');
+            t.className = "fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl text-sm shadow-2xl z-[100]";
+            t.innerText = m;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
